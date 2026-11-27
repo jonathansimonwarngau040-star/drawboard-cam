@@ -26,6 +26,22 @@ Scan-Taste (links neben dem Zahnrad) einschalten → im Sucher erscheint live ei
 
 Läuft komplett lokal mit OpenCV, kein Google-Dokumentenscanner.
 
+## Stifttaste (hinten, z. B. ASUS Pen 2)
+Solange **Drawboard läuft**, bekommt die hintere Taste neue Aufgaben (statt OneNote):
+
+| Taste | Was passiert |
+|---|---|
+| 1× drücken | neue Seite in Drawboard (eingelernter Ablauf, mit den Seiten-Einstellungen von Drawboard) |
+| lang drücken | Bildschirm friert ein → Bereich mit dem Stift aufziehen → landet in der **eigenen Ablage** |
+| 2× drücken | letzten Ausschnitt in Drawboard einfügen |
+
+- **Eigene Ablage:** Ausschnitte gehen nicht in die Windows-Zwischenablage. Beim Einfügen wird die Zwischenablage kurz benutzt und nach 2 Sekunden wieder auf den alten Inhalt gesetzt – Strg+C/Strg+V bleiben unberührt. Die letzten 30 Ausschnitte liegen als PNG im Ordner (Einstellungen → Stifttaste → „Ordner öffnen“).
+- **Neue Seite einlernen (einmalig):** Einstellungen → Stifttaste → „Einlernen …“ → in Drawboard wie gewohnt eine Seite einfügen (alle Klicks, auch Bestätigen) → Stifttaste 1× drücken. Danach mit „Testen“ prüfen. Die Knöpfe werden über Windows-Bedienungshilfe (UI Automation) gesucht, notfalls wird an die gemerkte Stelle geklickt.
+- **Ist Drawboard zu**, macht die Taste wieder, was Windows eingestellt hat (optional: OneNote immer unterdrücken).
+- Alles einzeln abschaltbar im Reiter „Stifttaste“ oder im Taskleisten-Menü.
+
+**Falls die Taste nicht erkannt wird** (im Reiter steht dann „Zuletzt erkannte Stifttaste: noch keine“): In Windows unter *Einstellungen → Bluetooth & Geräte → Stift & Windows Ink → Stifttastenkürzel* für 1×/2×/lang jeweils „Programm öffnen“ wählen und `DrawboardKamera.exe` mit `--stift einmal` / `--stift doppelt` / `--stift lang` eintragen (falls deine Windows-Version Argumente erlaubt). Das reagiert etwas langsamer als der normale Weg.
+
 ## Verhalten
 | Situation | Was passiert |
 |---|---|
@@ -38,6 +54,6 @@ Läuft komplett lokal mit OpenCV, kein Google-Dokumentenscanner.
 Nach dem Abholen wird das Foto aus der Cloud gelöscht; das Original bleibt auf dem Handy.
 
 ## Sicherheit für Drawboard
-Das PC-Programm ist komplett eigenständig: kein Eingriff in Drawboard, niedrige Priorität, Strg+V nur wenn keine Maus-/Stift- oder Strg/Shift/Alt-Taste gedrückt ist. Stürzt es ab, läuft Drawboard ganz normal weiter.
+Das PC-Programm ist komplett eigenständig: kein Eingriff in Drawboard, niedrige Priorität, Strg+V nur wenn keine Maus-/Stift- oder Strg/Shift/Alt-Taste gedrückt ist. Stürzt es ab, läuft Drawboard ganz normal weiter. Die Stifttaste wird nur abgefangen, solange Drawboard offen und die Funktion an ist; alle anderen Tasten laufen unverändert durch.
 
 Zugangsdaten: Es wird jeweils ein eigenes App-Passwort erstellt (widerrufbar in der TUHH-Cloud unter Einstellungen → Sicherheit), am Handy verschlüsselt, am PC mit Windows-DPAPI gespeichert.

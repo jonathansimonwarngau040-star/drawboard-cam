@@ -291,6 +291,15 @@ def exe_of_pid(pid: int) -> str:
         kernel32.CloseHandle(h)
 
 
+_OWN_EXE = os.path.basename(sys.executable).lower()
+
+
+def is_drawboard_exe(name: str) -> bool:
+    """Drawboard selbst – aber nicht dieses Programm (DrawboardKamera.exe läuft als zwei Prozesse)."""
+    name = name.lower()
+    return "drawboard" in name and "drawboardkamera" not in name and name != _OWN_EXE
+
+
 def window_pid_exe(hwnd):
     pid = wt.DWORD()
     user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
@@ -304,7 +313,7 @@ def is_drawboard_window(hwnd) -> bool:
     pid, exe = window_pid_exe(hwnd)
     if pid == MY_PID:
         return False
-    if "drawboard" in exe:
+    if is_drawboard_exe(exe):
         return True
     if exe == "applicationframehost.exe":  # Store-Apps stecken in einem Rahmenfenster
         if "drawboard" in window_title(hwnd).lower():
@@ -313,7 +322,7 @@ def is_drawboard_window(hwnd) -> bool:
 
         def cb(child, _lp):
             cpid, cexe = window_pid_exe(child)
-            if cpid != pid and "drawboard" in cexe:
+            if cpid != pid and is_drawboard_exe(cexe):
                 found[0] = True
                 return False
             return True
@@ -344,7 +353,7 @@ def drawboard_pids() -> list:
         e.dwSize = ctypes.sizeof(PROCESSENTRY32W)
         ok = kernel32.Process32FirstW(snap, ctypes.byref(e))
         while ok:
-            if "drawboard" in e.szExeFile.lower() and e.th32ProcessID != MY_PID:
+            if is_drawboard_exe(e.szExeFile) and e.th32ProcessID != MY_PID:
                 out.append(e.th32ProcessID)
             ok = kernel32.Process32NextW(snap, ctypes.byref(e))
         return out
@@ -1912,12 +1921,19 @@ def selftest():
     check("UI Automation", uia)
     check("Bildschirm", screen)
     check("Ausschnitt-Ablage", snips)
-    check("Drawboard-Erkennung", lambda: f"läuft: {drawboard_is_running()}, vorne: {drawboard_is_foreground()}")
+    def detect():
+        running = drawboard_is_running()
+        if running and os.environ.get("CI"):  # auf dem Build-Server gibt es kein Drawboard
+            raise RuntimeError(f"hält fälschlich etwas für Drawboard: {drawboard_pids()}")
+        return f"läuft: {running}, vorne: {drawboard_is_foreground()}"
+
+    check("Drawboard-Erkennung", detect)
     out = "\n".join(lines)
     with open(os.path.join(CFG_DIR, "selftest.txt"), "w", encoding="utf-8") as f:
         f.write(out + "\n")
     try:
-        print(out)
+        sys.stdout.reconfigure(encoding="utf-8")
+        print(out, flush=True)
     except Exception:
         pass
     os._exit(0 if ok else 1)
